@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\GuestRequest;
+use App\Models\HotelRoom;
 use Illuminate\Http\Request;
 
 class GuestRequestController extends Controller
@@ -25,10 +26,35 @@ class GuestRequestController extends Controller
         //
     }
 
+  public function guestIndex(Request $request)
+{
+    $validated = $request->validate([
+        'room_number' => 'required|string|max:10',
+    ]);
+
+    $room = HotelRoom::where('room_number', $validated['room_number'])
+        ->where('guest_access_token', $request->header('X-Guest-Token'))
+        ->where('is_active', true)
+        ->first();
+
+    if (!$room) {
+        return response()->json([
+            'message' => 'Invalid room access token'
+        ], 403);
+    }
+
+    $requests = GuestRequest::where('room_number', $room->room_number)
+        ->latest()
+        ->get();
+
+    return response()->json([
+        'data' => $requests
+    ]);
+}
     /**
      * Store a newly created resource in storage.
      */
-   public function store(Request $request)
+  public function store(Request $request)
 {
     $validated = $request->validate([
         'room_number' => 'required|string|max:10',
@@ -36,14 +62,26 @@ class GuestRequestController extends Controller
         'details' => 'nullable|string|max:1000',
     ]);
 
-    $guestRequest = GuestRequest::create($validated);
+    $room = HotelRoom::where('room_number', $validated['room_number'])
+        ->where('guest_access_token', $request->header('X-Guest-Token'))
+        ->where('is_active', true)
+        ->first();
+
+    if (!$room) {
+        return response()->json([
+            'message' => 'Invalid room access token'
+        ], 403);
+    }
+
+   $validated['room_number'] = $room->room_number;
+
+$guestRequest = GuestRequest::create($validated);
 
     return response()->json([
         'message' => 'Request received successfully',
         'data' => $guestRequest
     ], 201);
 }
-
     /**
      * Display the specified resource.
      */
@@ -66,7 +104,7 @@ class GuestRequestController extends Controller
     public function update(Request $request, GuestRequest $guestRequest)
 {
     $validated = $request->validate([
-        'status' => 'required|in:pending,in_progress,completed',
+        'status' => 'required|in:pending,in_progress,completed,cancelled',
     ]);
 
     $guestRequest->update($validated);

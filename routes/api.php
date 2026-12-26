@@ -27,9 +27,11 @@ Route::post('/login', [AuthController::class, 'login']);
 
 // Guest Requests
 Route::post('/requests', [GuestRequestController::class, 'store']);
+Route::get('/guest-requests', [GuestRequestController::class, 'guestIndex']);
 
 // Public Guest Routes
 Route::post('/orders', [GuestOrderController::class, 'store']);
+Route::get('/review-settings', [ReviewSettingController::class, 'index']);
 
 // Guest Reviews
 Route::get('/reviews', [ReviewController::class, 'index']);
@@ -37,6 +39,7 @@ Route::post('/reviews', [ReviewController::class, 'store']);
 
 // Public Hotel Services
 Route::get('/services', [HotelServiceController::class, 'index']);
+Route::get('/wifi', [WifiSettingController::class, 'index']);
 Route::get('/services/{hotelService}', [HotelServiceController::class, 'show']);
 Route::get('/services/{hotelService}/translations', [HotelServiceTranslationController::class, 'index']);
 
@@ -52,7 +55,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/orders/{guestOrder}', [GuestOrderController::class, 'destroy']);
 
     // Review Settings
-    Route::get('/review-settings', [ReviewSettingController::class, 'index']);
     Route::post('/review-settings', [ReviewSettingController::class, 'store']);
 
     // Review Setting Translations
@@ -80,7 +82,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/services/{hotelService}', [HotelServiceController::class, 'destroy']);
 
     // WiFi Settings
-    Route::get('/wifi', [WifiSettingController::class, 'index']);
     Route::post('/wifi', [WifiSettingController::class, 'store']);
 
     // WiFi Translations
