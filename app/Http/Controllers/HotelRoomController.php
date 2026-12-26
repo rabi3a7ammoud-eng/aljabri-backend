@@ -11,7 +11,7 @@ class HotelRoomController extends Controller
     public function index()
     {
         return response()->json([
-            'data' => HotelRoom::latest()->get()
+           'data' => HotelRoom::orderBy('room_number', 'asc')->get()
         ]);
     }
 
